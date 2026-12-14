@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>                                  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123b72">
+  <title>Gestion intelligente des présences</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="loginView" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">GP</div>
+      <h1>Gestion intelligente des présences</h1>
+      <p class="muted">Espace d'administration universitaire</p>
+      <label for="username">Identifiant</label>
+      <input id="username" name="username" autocomplete="username" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="primary full" type="submit">Se connecter</button>
+      <p id="loginError" class="error" role="alert"></p>
+      <p class="hint">Démo : <strong>admin</strong> / <strong>admin123</strong></p>
+    </form>
+  </section>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark small">GP</span><strong>Présences</strong></div>
+      <nav>
+        <button class="nav-link active" data-page="dashboard">Tableau de bord</button>
+        <button class="nav-link" data-page="students">Étudiants</button>
+        <button class="nav-link" data-page="teachers">Enseignants</button>
+        <button class="nav-link" data-page="attendance">Présences</button>
+        <button class="nav-link" data-page="camera">Caméra</button>
+      </nav>
+      <button id="logoutBtn" class="nav-link logout">Déconnexion</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ESPACE ADMINISTRATEUR</p>
+          <h2 id="pageTitle">Tableau de bord</h2>
+        </div>
+        <span class="user-pill">Administrateur</span>
+      </header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome">
+          <div><h3>Bienvenue sur votre espace</h3><p>Suivez les activités et les présences de votre établissement.</p></div>
+          <span id="todayLabel"></span>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Étudiants inscrits</span><strong id="studentCount">0</strong></article>
+          <article class="stat-card"><span>Enseignants</span><strong id="teacherCount">0</strong></article>
+          <article class="stat-card"><span>Présences du jour</span><strong id="presentCount">0</strong></article>
+          <article class="stat-card"><span>Absences du jour</span><strong id="absentCount">0</strong></article>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><h3>Derniers enregistrements</h3><button class="text-button" data-go="attendance">Voir tout</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Date</th><th>Statut</th></tr></thead><tbody id="recentAttendance"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="studentsPage" class="page hidden">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Inscrire un étudiant</h3><p class="muted">Renseignez les informations de l'étudiant.</p></div></div>
+          <form id="studentForm" class="form-grid">
+            <div><label for="studentName">Nom complet</label><input id="studentName" required placeholder="Ex. Amina Mahamat"></div>
+            <div><label for="studentId">Matricule</label><input id="studentId" required placeholder="Ex. ETU-2026-001"></div>
+            <div><label for="studentClass">Filière / classe</label><input id="studentClass" required placeholder="Ex. Marketing L1"></div>
+            <div><label for="studentEmail">Adresse e-mail</label><input id="studentEmail" type="email" placeholder="etudiant@exemple.com"></div>
+            <button class="primary" type="submit">Ajouter l'étudiant</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h3>Liste des étudiants</h3><input id="studentSearch" class="search" placeholder="Rechercher un étudiant…"></div>
+          <div class="table-wrap"><table><thead><tr><th>Matricule</th><th>Nom</th><th>Filière / classe</th><th>E-mail</th><th>Action</th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="teachersPage" class="page hidden">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Ajouter un enseignant</h3><p class="muted">Enregistrez les enseignants de l'établissement.</p></div></div>
+          <form id="teacherForm" class="form-grid">
+            <div><label for="teacherName">Nom complet</label><input id="teacherName" required></div>
+            <div><label for="teacherSubject">Matière / département</label><input id="teacherSubject" required></div>
+            <div><label for="teacherEmail">Adresse e-mail</label><input id="teacherEmail" type="email"></div>
+            <button class="primary" type="submit">Ajouter l'enseignant</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h3>Liste des enseignants</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Nom</th><th>Matière / département</th><th>E-mail</th><th>Action</th></tr></thead><tbody id="teachersTable"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="attendancePage" class="page hidden">
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Enregistrer une présence</h3><p class="muted">Sélectionnez un étudiant et indiquez son statut.</p></div></div>
+          <form id="attendanceForm" class="form-grid">
+            <div><label for="attendanceStudent">Étudiant</label><select id="attendanceStudent" required><option value="">Choisir un étudiant</option></select></div>
+            <div><label for="attendanceDate">Date</label><input id="attendanceDate" type="date" required></div>
+            <div><label for="attendanceStatus">Statut</label><select id="attendanceStatus"><option value="Présent">Présent</option><option value="Absent">Absent</option><option value="En retard">En retard</option></select></div>
+            <button class="primary" type="submit">Enregistrer</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><h3>Historique des présences et absences</h3><input id="attendanceSearch" class="search" placeholder="Rechercher dans l'historique…"></div>
+          <div class="table-wrap"><table><thead><tr><th>Matricule</th><th>Étudiant</th><th>Date</th><th>Statut</th><th>Action</th></tr></thead><tbody id="attendanceTable"></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="cameraPage" class="page hidden">
+        <article class="panel camera-panel">
+          <div class="panel-heading"><div><h3>Contrôle par caméra</h3><p class="muted">La caméra affiche un aperçu. La validation de présence reste manuelle dans cette version.</p></div></div>
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <div class="camera-actions"><button id="startCamera" class="primary">Activer la caméra</button><button id="stopCamera" class="secondary" disabled>Arrêter</button></div>
+          <p id="cameraMessage" class="hint">Autorisez l'accès à la caméra lorsque le navigateur le demande.</p>
+          <div class="notice">Respectez la vie privée : informez les étudiants, obtenez les autorisations nécessaires et ne filmez pas les personnes sans base légitime. Aucune reconnaissance faciale n'est effectuée.</div>
+        </article>
+      </section>
+      <footer>Gestion intelligente des présences · Prototype local</footer>
+    </main>
+  </div>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => {
+        console.log("Application prête !");
+      })
+      .catch((error) => {
+        console.error("Erreur Service Worker :", error);
+      });
+  });
+}
+</script>
+  <script src="script.js"></script>
+</body>
+</html>
